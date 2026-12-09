@@ -1,0 +1,12 @@
+--cpu Cortex-M3
+"..\..\startup_stm32f10x_hd.o"
+"..\..\core_cm3.o"
+"..\..\system_stm32f10x.o"
+"..\..\misc.o"
+"..\..\stm32f10x_gpio.o"
+"..\..\stm32f10x_rcc.o"
+"..\..\main.o"
+--library_type=microlib --strict --scatter "..\..\He001.sct"
+--summary_stderr --info summarysizes --map --xref --callgraph --symbols
+--info sizes --info totals --info unused --info veneers
+--list "..\..\Listing\He001.map" -o ..\..\He001.axf
