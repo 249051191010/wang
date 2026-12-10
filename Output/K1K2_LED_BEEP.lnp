@@ -1,0 +1,15 @@
+
+"..\..\output\startup_stm32f10x_hd.o"
+"..\..\output\core_cm3.o"
+"..\..\output\system_stm32f10x.o"
+"..\..\output\misc.o"
+"..\..\output\stm32f10x_gpio.o"
+"..\..\output\stm32f10x_rcc.o"
+"..\..\output\app_k1k2_led_beep.o"
+"..\..\output\bsp_led.o"
+"..\..\output\bsp_systick.o"
+"..\..\output\bsp_beep.o"
+--ro-base 0x08000000 --entry 0x08000000 --rw-base 0x20000000 --strict --scatter "..\..\Output\K1K2_LED_BEEP.sct"
+--map --xref --callgraph --symbols
+--info sizes --info totals --info unused --info veneers
+--list "..\..\Listing\K1K2_LED_BEEP.map" -o ..\..\Output\K1K2_LED_BEEP.axf

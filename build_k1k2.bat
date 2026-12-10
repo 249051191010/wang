@@ -1,0 +1,50 @@
+@echo off
+setlocal
+set ROOT=C:\gcmb\Demo_Code
+set ARMCC=C:\Keil_v5\ARM\ARMCC\bin
+set OBJ=%ROOT%\Output
+set INC=-I"%ROOT%\Libraries\CMSIS" -I"%ROOT%\User" -I"%ROOT%\User\Led" -I"%ROOT%\Libraries\FWlib\inc"
+set DEF=-DSTM32F10X_HD -DUSE_STDPERIPH_DRIVER
+set CFLAGS=--c99 --cpu Cortex-M3 %DEF% %INC% -O2 --apcs=interwork
+
+mkdir "%OBJ%" 2>nul
+
+"%ARMCC%\armcc.exe" %CFLAGS% -c "%ROOT%\User\k1k2_led_beep.c" -o "%OBJ%\k1k2_led_beep.o"
+if errorlevel 1 goto fail
+"%ARMCC%\armcc.exe" %CFLAGS% -c "%ROOT%\User\Led\bsp_led.c" -o "%OBJ%\k1k2_bsp_led.o"
+if errorlevel 1 goto fail
+"%ARMCC%\armcc.exe" %CFLAGS% -c "%ROOT%\Libraries\FWlib\src\stm32f10x_gpio.c" -o "%OBJ%\k1k2_stm32f10x_gpio.o"
+if errorlevel 1 goto fail
+"%ARMCC%\armcc.exe" %CFLAGS% -c "%ROOT%\Libraries\FWlib\src\stm32f10x_rcc.c" -o "%OBJ%\k1k2_stm32f10x_rcc.o"
+if errorlevel 1 goto fail
+"%ARMCC%\armcc.exe" %CFLAGS% -c "%ROOT%\Libraries\FWlib\src\misc.c" -o "%OBJ%\k1k2_misc.o"
+if errorlevel 1 goto fail
+"%ARMCC%\armcc.exe" %CFLAGS% -c "%ROOT%\Libraries\CMSIS\core_cm3.c" -o "%OBJ%\k1k2_core_cm3.o"
+if errorlevel 1 goto fail
+"%ARMCC%\armcc.exe" %CFLAGS% -c "%ROOT%\Libraries\CMSIS\system_stm32f10x.c" -o "%OBJ%\k1k2_system_stm32f10x.o"
+if errorlevel 1 goto fail
+
+"%ARMCC%\armasm.exe" --cpu Cortex-M3 --apcs=interwork -I"%ROOT%\Libraries\CMSIS" "%ROOT%\Libraries\CMSIS\startup\startup_stm32f10x_hd.s" -o "%OBJ%\k1k2_startup_stm32f10x_hd.o"
+if errorlevel 1 goto fail
+
+"%ARMCC%\armlink.exe" --cpu Cortex-M3 --scatter "%OBJ%\Hex_ZH.sct" ^
+  "%OBJ%\k1k2_startup_stm32f10x_hd.o" ^
+  "%OBJ%\k1k2_led_beep.o" ^
+  "%OBJ%\k1k2_bsp_led.o" ^
+  "%OBJ%\k1k2_stm32f10x_gpio.o" ^
+  "%OBJ%\k1k2_stm32f10x_rcc.o" ^
+  "%OBJ%\k1k2_misc.o" ^
+  "%OBJ%\k1k2_core_cm3.o" ^
+  "%OBJ%\k1k2_system_stm32f10x.o" ^
+  -o "%OBJ%\K1K2_LED_BEEP.axf"
+if errorlevel 1 goto fail
+
+"%ARMCC%\fromelf.exe" --i32combined --output "%OBJ%\K1K2_LED_BEEP.hex" "%OBJ%\K1K2_LED_BEEP.axf"
+if errorlevel 1 goto fail
+
+echo BUILD_OK
+exit /b 0
+
+:fail
+echo BUILD_FAIL
+exit /b 1

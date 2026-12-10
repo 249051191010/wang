@@ -26,80 +26,12 @@ Project File Date:  12/07/2026
 
 <h2>Output:</h2>
 *** Using Compiler 'V5.05 update 2 (build 169)', folder: 'C:\Keil_v5\ARM\ARMCC\Bin'
-Rebuild target '代码模板'
-assembling startup_stm32f10x_hd.s...
-compiling core_cm3.c...
-compiling system_stm32f10x.c...
-compiling misc.c...
-compiling stm32f10x_gpio.c...
-compiling stm32f10x_rcc.c...
+Build target '代码模板'
 compiling main.c...
-..\..\User\main.c(3): error:  #7: unrecognized token
-    * @file    main.c
-..\..\User\main.c(3): error:  #40: expected an identifier
-    * @file    main.c
-..\..\User\main.c(4): error:  #7: unrecognized token
-    * @brief   STM32F103 ????????????????? RGB ??? D3??
-..\..\User\main.c(7): warning:  #12-D: parsing restarts here after previous syntax error
-    *   LED_R -> PB5 (TIM3_CH2)
-..\..\User\main.c(8): error:  #130: expected a "{"
-    *   LED_G -> PB0 (TIM3_CH3)
-..\..\User\main.c(12): error:  #7: unrecognized token
-    * ???????? RGB ????????????????/??/??/??/??/???/???
-..\..\User\main.c(12): error:  #7: unrecognized token
-    * ???????? RGB ????????????????/??/??/??/??/???/???
-..\..\User\main.c(12): error:  #7: unrecognized token
-    * ???????? RGB ????????????????/??/??/??/??/???/???
-..\..\User\main.c(12): error:  #7: unrecognized token
-    * ???????? RGB ????????????????/??/??/??/??/???/???
-..\..\User\main.c(12): error:  #7: unrecognized token
-    * ???????? RGB ????????????????/??/??/??/??/???/???
-..\..\User\main.c(12): error:  #7: unrecognized token
-    * ???????? RGB ????????????????/??/??/??/??/???/???
-..\..\Libraries\CMSIS\stm32f10x.h(168): warning:  #12-D: parsing restarts here after previous syntax error
-  {
-..\..\Libraries\CMSIS\stm32f10x.h(170): error:  #20: identifier "NonMaskableInt_IRQn" is undefined
-    NonMaskableInt_IRQn         = -14,    /*!< 2 Non Maskable Interrupt                             */
-..\..\Libraries\CMSIS\stm32f10x.h(171): error:  #20: identifier "MemoryManagement_IRQn" is undefined
-    MemoryManagement_IRQn       = -12,    /*!< 4 Cortex-M3 Memory Management Interrupt              */
-..\..\Libraries\CMSIS\stm32f10x.h(172): error:  #20: identifier "BusFault_IRQn" is undefined
-    BusFault_IRQn               = -11,    /*!< 5 Cortex-M3 Bus Fault Interrupt                      */
-..\..\Libraries\CMSIS\stm32f10x.h(173): error:  #20: identifier "UsageFault_IRQn" is undefined
-    UsageFault_IRQn             = -10,    /*!< 6 Cortex-M3 Usage Fault Interrupt                    */
-..\..\Libraries\CMSIS\stm32f10x.h(174): error:  #20: identifier "SVCall_IRQn" is undefined
-    SVCall_IRQn                 = -5,     /*!< 11 Cortex-M3 SV Call Interrupt                       */
-..\..\Libraries\CMSIS\stm32f10x.h(175): error:  #20: identifier "DebugMonitor_IRQn" is undefined
-    DebugMonitor_IRQn           = -4,     /*!< 12 Cortex-M3 Debug Monitor Interrupt                 */
-..\..\Libraries\CMSIS\stm32f10x.h(176): error:  #20: identifier "PendSV_IRQn" is undefined
-    PendSV_IRQn                 = -2,     /*!< 14 Cortex-M3 Pend SV Interrupt                       */
-..\..\Libraries\CMSIS\stm32f10x.h(177): error:  #20: identifier "SysTick_IRQn" is undefined
-    SysTick_IRQn                = -1,     /*!< 15 Cortex-M3 System Tick Interrupt                   */
-..\..\Libraries\CMSIS\stm32f10x.h(180): error:  #20: identifier "WWDG_IRQn" is undefined
-    WWDG_IRQn                   = 0,      /*!< Window WatchDog Interrupt                            */
-..\..\Libraries\CMSIS\stm32f10x.h(181): error:  #20: identifier "PVD_IRQn" is undefined
-    PVD_IRQn                    = 1,      /*!< PVD through EXTI Line detection Interrupt            */
-..\..\Libraries\CMSIS\stm32f10x.h(182): error:  #20: identifier "TAMPER_IRQn" is undefined
-    TAMPER_IRQn                 = 2,      /*!< Tamper Interrupt                                     */
-..\..\Libraries\CMSIS\stm32f10x.h(183): error:  #20: identifier "RTC_IRQn" is undefined
-    RTC_IRQn                    = 3,      /*!< RTC global Interrupt                                 */
-..\..\Libraries\CMSIS\stm32f10x.h(184): error:  #20: identifier "FLASH_IRQn" is undefined
-    FLASH_IRQn                  = 4,      /*!< FLASH global Interrupt                               */
-..\..\Libraries\CMSIS\stm32f10x.h(185): error:  #20: identifier "RCC_IRQn" is undefined
-    RCC_IRQn                    = 5,      /*!< RCC global Interrupt                                 */
-..\..\Libraries\CMSIS\stm32f10x.h(186): error:  #20: identifier "EXTI0_IRQn" is undefined
-    EXTI0_IRQn                  = 6,      /*!< EXTI Line0 Interrupt                                 */
-..\..\Libraries\CMSIS\stm32f10x.h(187): error:  #20: identifier "EXTI1_IRQn" is undefined
-    EXTI1_IRQn                  = 7,      /*!< EXTI Line1 Interrupt                                 */
-..\..\Libraries\CMSIS\stm32f10x.h(188): error:  #20: identifier "EXTI2_IRQn" is undefined
-    EXTI2_IRQn                  = 8,      /*!< EXTI Line2 Interrupt                                 */
-..\..\Libraries\CMSIS\stm32f10x.h(189): error:  #20: identifier "EXTI3_IRQn" is undefined
-    EXTI3_IRQn                  = 9,      /*!< EXTI Line3 Interrupt                                 */
-..\..\Libraries\CMSIS\stm32f10x.h(190): error:  #20: identifier "EXTI4_IRQn" is undefined
-    EXTI4_IRQn                  = 10,     /*!< EXTI Line4 Interrupt                                 */
-..\..\Libraries\CMSIS\stm32f10x.h(191): error:  #20: identifier "DMA1_Channel1_IRQn" is undefined
-    DMA1_Channel1_IRQn          = 11,     /*!< DMA1 Channel 1 global Interrupt                      */
-..\..\User\main.c: 2 warnings, 30 errors
-"..\..\Hex_ZH.hex" - 30 Error(s), 2 Warning(s).
+..\..\User\main.c(9): error:  #5: cannot open source input file "REG52.H": No such file or directory
+  #include <REG52.H>
+..\..\User\main.c: 0 warnings, 1 error
+"..\..\Hex_ZH.axf" - 1 Error(s), 0 Warning(s).
 
 <h2>Collection of Component include folders:</h2>
   C:\gcmb\Demo_Code\Project\RVMDK（uv4）\RTE
