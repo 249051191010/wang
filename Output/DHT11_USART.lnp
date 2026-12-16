@@ -1,0 +1,20 @@
+--cpu Cortex-M3
+"..\..\output\startup_stm32f10x_hd.o"
+"..\..\output\core_cm3.o"
+"..\..\output\system_stm32f10x.o"
+"..\..\output\misc.o"
+"..\..\output\stm32f10x_gpio.o"
+"..\..\output\stm32f10x_rcc.o"
+"..\..\output\stm32f10x_exti.o"
+"..\..\output\stm32f10x_usart.o"
+"..\..\output\stm32f10x_tim.o"
+"..\..\output\app_dht11_usart.o"
+"..\..\output\bsp_led.o"
+"..\..\output\bsp_systick.o"
+"..\..\output\bsp_beep.o"
+"..\..\output\bsp_key_exti.o"
+"..\..\output\bsp_usart.o"
+--library_type=microlib --strict --scatter "..\..\Output\DHT11_USART.sct"
+--summary_stderr --info summarysizes --map --xref --callgraph --symbols
+--info sizes --info totals --info unused --info veneers
+--list "..\..\Listing\DHT11_USART.map" -o ..\..\Output\DHT11_USART.axf
