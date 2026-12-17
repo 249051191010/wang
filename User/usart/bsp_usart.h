@@ -73,4 +73,21 @@ void Usart_SendString(const char *str);
  */
 char Usart_PopRx(void);
 
+/**
+ * @brief  查询接收环形缓冲区里是否有待读字符（供 RTOS 任务按序读取整串）
+ * @retval 1=有数据，0=空
+ */
+uint8_t Usart_RxAvailable(void);
+
+/**
+ * @brief  从接收环形缓冲区取出最早收到的一个字符（先进先出）
+ * @retval 取到的字符；缓冲区空时返回 0
+ */
+char Usart_RxGet(void);
+
+/**
+ * @brief  清空接收环形缓冲区
+ */
+void Usart_RxFlush(void);
+
 #endif /* __BSP_USART_H */

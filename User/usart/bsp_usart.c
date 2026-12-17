@@ -21,6 +21,19 @@ volatile uint8_t  g_rx_flag = 0U;    /* 1 = 收到新字符，等待主循环处
 volatile char     g_rx_byte = 0;     /* 缓存最近收到的字符（char 类型） */
 volatile uint16_t g_rx_idle_ms = 0U; /* 字符间空闲毫秒计数：每收到一个字符清零 */
 
+/*====================================================================
+ * 接收环形缓冲区（单生产者=USART1 中断，单消费者=任务）：
+ *   仅追加在原有全局变量之外，旧裸机程序仍用 g_rx_byte/Usart_PopRx()，
+ *   行为完全不变；RTOS 任务改用 Usart_RxAvailable()/Usart_RxGet()，
+ *   按顺序取走整串字符，因此能忽略串口助手自动附加的 "\r\n"。
+ *====================================================================*/
+#define USART_RX_BUF_SIZE      32U
+#define USART_RX_BUF_MASK      (USART_RX_BUF_SIZE - 1U)
+
+static volatile uint8_t s_rx_buf[USART_RX_BUF_SIZE];
+static volatile uint8_t s_rx_head = 0U;   /* 只由中断修改 */
+static volatile uint8_t s_rx_tail = 0U;   /* 只由读取方修改 */
+
 /**
  * @brief  初始化 USART1
  *
@@ -122,11 +135,23 @@ void Usart_SendString(const char *str)
  */
 void USART1_IRQHandler(void)
 {
+    char    ch;
+    uint8_t next;
+
     if (USART_GetITStatus(DEBUG_USARTx, USART_IT_RXNE) != RESET)
     {
-        g_rx_byte   = (char)USART_ReceiveData(DEBUG_USARTx);  /* 读走数据并清 RXNE，存为 char */
+        ch           = (char)USART_ReceiveData(DEBUG_USARTx);  /* 读走数据并清 RXNE，存为 char */
+        g_rx_byte    = ch;   /* 旧接口：保存最后一个字符 */
         g_rx_idle_ms = 0U;   /* 收到新字符，空闲计时从头开始 */
         g_rx_flag    = 1U;   /* 通知主循环：有新字符到达 */
+
+        /* 新接口：写入环形缓冲区；缓冲区满则丢弃新字符（已有数据保留） */
+        next = (uint8_t)((s_rx_head + 1U) & USART_RX_BUF_MASK);
+        if (next != s_rx_tail)
+        {
+            s_rx_buf[s_rx_head] = (uint8_t)ch;
+            s_rx_head = next;   /* 先写数据、后移动写指针，读取方不会读到未写入的数据 */
+        }
     }
 }
 
@@ -149,4 +174,39 @@ char Usart_PopRx(void)
     USART_ITConfig(DEBUG_USARTx, USART_IT_RXNE, ENABLE);   /* 开接收中断，退出临界区 */
 
     return ch;
+}
+
+/**
+ * @brief  接收环形缓冲区是否有待读字符
+ * @retval 1=有，0=空
+ */
+uint8_t Usart_RxAvailable(void)
+{
+    return (s_rx_head != s_rx_tail) ? 1U : 0U;
+}
+
+/**
+ * @brief  从接收环形缓冲区取一个字符（先进先出）
+ * @retval 取到的字符；缓冲区空返回 0
+ */
+char Usart_RxGet(void)
+{
+    char ch;
+
+    if (s_rx_head == s_rx_tail)
+    {
+        return 0;
+    }
+
+    ch = (char)s_rx_buf[s_rx_tail];
+    s_rx_tail = (uint8_t)((s_rx_tail + 1U) & USART_RX_BUF_MASK);  /* 读完再移动读指针 */
+    return ch;
+}
+
+/**
+ * @brief  清空接收环形缓冲区
+ */
+void Usart_RxFlush(void)
+{
+    s_rx_tail = s_rx_head;
 }
