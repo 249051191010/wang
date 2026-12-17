@@ -1,7 +1,7 @@
 ..\..\output\main.o: ..\..\User\main.c
 ..\..\output\main.o: ..\..\Libraries\CMSIS\stm32f10x.h
 ..\..\output\main.o: ..\..\Libraries\CMSIS\core_cm3.h
-..\..\output\main.o: D:\Soft_Ware\MDK511\ARM\ARMCC\bin\..\include\stdint.h
+..\..\output\main.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
 ..\..\output\main.o: ..\..\Libraries\CMSIS\system_stm32f10x.h
 ..\..\output\main.o: ..\..\User\stm32f10x_conf.h
 ..\..\output\main.o: ..\..\Libraries\FWlib\inc\stm32f10x_adc.h
@@ -28,3 +28,16 @@
 ..\..\output\main.o: ..\..\Libraries\FWlib\inc\stm32f10x_usart.h
 ..\..\output\main.o: ..\..\Libraries\FWlib\inc\stm32f10x_wwdg.h
 ..\..\output\main.o: ..\..\Libraries\FWlib\inc\misc.h
+..\..\output\main.o: ..\..\Libraries\FreeRTOS\include\FreeRTOS.h
+..\..\output\main.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
+..\..\output\main.o: ..\..\User\FreeRTOSConfig.h
+..\..\output\main.o: ..\..\Libraries\FreeRTOS\include\projdefs.h
+..\..\output\main.o: ..\..\Libraries\FreeRTOS\include\portable.h
+..\..\output\main.o: ..\..\Libraries\FreeRTOS\include\deprecated_definitions.h
+..\..\output\main.o: ..\..\Libraries\FreeRTOS\portable\ARM_CM3\portmacro.h
+..\..\output\main.o: ..\..\Libraries\FreeRTOS\include\mpu_wrappers.h
+..\..\output\main.o: ..\..\Libraries\FreeRTOS\include\task.h
+..\..\output\main.o: ..\..\Libraries\FreeRTOS\include\list.h
+..\..\output\main.o: ..\..\Libraries\FreeRTOS\include\queue.h
+..\..\output\main.o: ..\..\Libraries\FreeRTOS\include\semphr.h
+..\..\output\main.o: ..\..\User\dht11\bsp_dht11.h

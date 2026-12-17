@@ -1,38 +1,38 @@
 /**
  * @file    FreeRTOSConfig.h
- * @brief   FreeRTOS V9.0.0 é…ç½®æ–‡ä»¶ï¼ˆé‡ç«æŒ‡å—è€… STM32F103ï¼ŒCortex-M3ï¼Œ72MHzï¼‰
+ * @brief   FreeRTOS V9.0.0 ÅäÖÃÎÄ¼ş£¨Ò°»ğÖ¸ÄÏÕß STM32F103ZET6£¬Cortex-M3£¬72MHz£©
  *
- * è¯´æ˜ï¼š
- *   1) å†…æ ¸ä½¿ç”¨ V9.0.0ï¼Œport ä½¿ç”¨ portable/RVDS/ARM_CM3ï¼ˆKeil ARMCC ç¼–è¯‘å™¨ï¼‰ï¼›
- *   2) ç³»ç»ŸèŠ‚æ‹ 1msï¼ˆconfigTICK_RATE_HZ = 1000ï¼‰ï¼Œæ‰€æœ‰ä»»åŠ¡å»¶æ—¶å‡ä»¥ tick ä¸ºå•ä½ï¼›
- *   3) ä¸‰ä¸ªå†…æ ¸å¼‚å¸¸å…¥å£é€šè¿‡å®æ˜ å°„åˆ°å¯åŠ¨æ–‡ä»¶é‡Œçš„ä¸­æ–­å‘é‡åï¼Œè¿™æ ·å°±ä¸éœ€è¦åœ¨
- *      stm32f10x_it.c é‡Œé‡å¤å®šä¹‰ SVC_Handler / PendSV_Handler / SysTick_Handlerã€‚
+ * ËµÃ÷£º
+ *   1) ÄÚºË V9.0.0£¬port Ê¹ÓÃ portable/ARM_CM3£¨Keil ARMCC ±àÒëÆ÷£©£»
+ *   2) ÏµÍ³½ÚÅÄ 1ms£¨configTICK_RATE_HZ = 1000£©£¬ÈÎÎñÑÓÊ±ÒÔ tick Îªµ¥Î»£»
+ *   3) Èı¸öÄÚºËÒì³£Èë¿ÚÍ¨¹ıºêÓ³Éäµ½Æô¶¯ÎÄ¼şÀïµÄÖĞ¶ÏÏòÁ¿Ãû£¬
+ *      Òò´Ë stm32f10x_it.c ÖĞ²»ÔÙ¶¨Òå SVC_Handler / PendSV_Handler / SysTick_Handler¡£
  */
 
 #ifndef FREERTOS_CONFIG_H
 #define FREERTOS_CONFIG_H
 
-#define configUSE_PREEMPTION                    1       /* æŠ¢å å¼è°ƒåº¦ */
+#define configUSE_PREEMPTION                    1       /* ÇÀÕ¼Ê½µ÷¶È */
 #define configUSE_IDLE_HOOK                     0
 #define configUSE_TICK_HOOK                     0
 #define configCPU_CLOCK_HZ                      ((unsigned long)72000000)
-#define configTICK_RATE_HZ                      ((TickType_t)1000)   /* 1 tick = 1ms */
-#define configMAX_PRIORITIES                    (5)     /* ä»»åŠ¡ä¼˜å…ˆçº§ 0~4 */
-#define configMINIMAL_STACK_SIZE                ((unsigned short)128) /* å•ä½ï¼šå­—ï¼ˆ4å­—èŠ‚ï¼‰ */
-#define configTOTAL_HEAP_SIZE                   ((size_t)(10 * 1024)) /* heap_4 å † 10KB */
+#define configTICK_RATE_HZ                      ((TickType_t)1000)     /* 1 tick = 1ms */
+#define configMAX_PRIORITIES                    (5)     /* ÈÎÎñÓÅÏÈ¼¶ 0~4£ºLED=2 BEEP=3 KEY=4 UART=4 DHT=1 */
+#define configMINIMAL_STACK_SIZE                ((unsigned short)128)  /* ¿ÕÏĞÈÎÎñÕ»£¬µ¥Î»£º×Ö(4×Ö½Ú) */
+#define configTOTAL_HEAP_SIZE                   ((size_t)(8 * 1024))   /* heap_4 ¶Ñ 8KB */
 #define configMAX_TASK_NAME_LEN                 (16)
 #define configUSE_16_BIT_TICKS                  0
 #define configIDLE_SHOULD_YIELD                 1
 #define configUSE_TRACE_FACILITY                0
-#define configUSE_MUTEXES                       1       /* ä¸²å£æ‰“å°äº’æ–¥é”éœ€è¦ */
+#define configUSE_MUTEXES                       1       /* ´®¿Ú´òÓ¡»¥³âÁ¿ xUartMutex */
 #define configUSE_RECURSIVE_MUTEXES             0
 #define configUSE_COUNTING_SEMAPHORES           0
 #define configUSE_QUEUE_SETS                    0
 #define configUSE_TASK_NOTIFICATIONS            1
-#define configUSE_TIMERS                        0
+#define configUSE_TIMERS                        0       /* Î´ÓÃÈí¼ş¶¨Ê±Æ÷£¬²»ĞèÒª timers.c */
 #define configUSE_CO_ROUTINES                   0
 
-/* é”™è¯¯æ£€æµ‹ï¼šä»»åŠ¡æ ˆæº¢å‡ºæ£€æŸ¥ + å †åˆ†é…å¤±è´¥é’©å­ + å†…æ ¸æ–­è¨€ï¼ˆä¾¿äºæ’æŸ¥æ­»æœºï¼‰ */
+/* ´íÎó¼ì²â£ºÈÎÎñÕ»Òç³ö¼ì²é + ¶Ñ·ÖÅäÊ§°Ü¹³×Ó + ÄÚºË¶ÏÑÔ */
 #define configCHECK_FOR_STACK_OVERFLOW          2
 #define configUSE_MALLOC_FAILED_HOOK            1
 #define configASSERT( x ) \
@@ -45,12 +45,13 @@
 #define INCLUDE_vTaskDelayUntil                 1
 #define INCLUDE_vTaskDelay                      1
 
-/* STM32F10x ç”¨ 4 ä½ä¼˜å…ˆçº§ï¼ˆé«˜ 4 ä½æœ‰æ•ˆï¼‰ã€‚æ•°å€¼è¶Šå°ä¼˜å…ˆçº§è¶Šé«˜ã€‚ */
+/* STM32F10x ÓÅÏÈ¼¶Ö»ÓÃ¸ß 4 Î»£¨NVIC_PriorityGroup_4£º4 Î»ÇÀÕ¼ÓÅÏÈ¼¶£¬0 Î»×ÓÓÅÏÈ¼¶£©¡£
+ * ÊıÖµÔ½Ğ¡ÓÅÏÈ¼¶Ô½¸ß£»configMAX_SYSCALL_INTERRUPT_PRIORITY=191(0xBF) ±íÊ¾
+ * ÓÅÏÈ¼¶ÊıÖµ >= 11 µÄÖĞ¶Ï£¨Èç USART1=11¡¢EXTI=11£©²ÅÔÊĞíµ÷ÓÃ FreeRTOS µÄ xxxFromISR API¡£ */
 #define configKERNEL_INTERRUPT_PRIORITY         255
-#define configMAX_SYSCALL_INTERRUPT_PRIORITY    191     /* 0xBFï¼šå¯è°ƒç”¨ä¸­æ–­å®‰å…¨ API çš„æœ€é«˜ä¼˜å…ˆçº§ */
-#define configLIBRARY_KERNEL_INTERRUPT_PRIORITY 15
+#define configMAX_SYSCALL_INTERRUPT_PRIORITY    191
 
-/* å†…æ ¸å¼‚å¸¸å…¥å£æ˜ å°„åˆ° startup_stm32f10x_hd.s é‡Œçš„å‘é‡å */
+/* ÄÚºËÒì³£Èë¿ÚÓ³Éäµ½ startup_stm32f10x_hd.s ÀïµÄÏòÁ¿Ãû */
 #define vPortSVCHandler                         SVC_Handler
 #define xPortPendSVHandler                      PendSV_Handler
 #define xPortSysTickHandler                     SysTick_Handler

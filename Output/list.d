@@ -1,0 +1,12 @@
+..\..\output\list.o: ..\..\Libraries\FreeRTOS\list.c
+..\..\output\list.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdlib.h
+..\..\output\list.o: ..\..\Libraries\FreeRTOS\include\FreeRTOS.h
+..\..\output\list.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stddef.h
+..\..\output\list.o: C:\Keil_v5\ARM\ARMCC\Bin\..\include\stdint.h
+..\..\output\list.o: ..\..\User\FreeRTOSConfig.h
+..\..\output\list.o: ..\..\Libraries\FreeRTOS\include\projdefs.h
+..\..\output\list.o: ..\..\Libraries\FreeRTOS\include\portable.h
+..\..\output\list.o: ..\..\Libraries\FreeRTOS\include\deprecated_definitions.h
+..\..\output\list.o: ..\..\Libraries\FreeRTOS\portable\ARM_CM3\portmacro.h
+..\..\output\list.o: ..\..\Libraries\FreeRTOS\include\mpu_wrappers.h
+..\..\output\list.o: ..\..\Libraries\FreeRTOS\include\list.h

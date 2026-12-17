@@ -1,80 +1,76 @@
 /**
  * @file    bsp_dht11.c
- * @brief   DHT11 æ¸©æ¹¿åº¦ä¼ æ„Ÿå™¨é©±åŠ¨ï¼ˆPE6 å•æ€»çº¿ï¼ŒTIM2 åš us æ—¶åŸºï¼‰
+ * @brief   DHT11 ÎÂÊª¶È´«¸ĞÆ÷Çı¶¯£¨PE6 µ¥×ÜÏß£¬TIM4 ×ö 1us Ê±»ù£©
  *
- * è¯´æ˜ï¼š
- *   - ä» app_dht11_usart.c ä¸­æŠ½å‡ºçš„é€šç”¨é©±åŠ¨ï¼Œå»æ‰äº†æŒ‰é”®ä¸­æ–­å±è”½é€»è¾‘
- *     ï¼ˆFreeRTOS ç‰ˆæŒ‰é”®ä¸­æ–­åªåšç½®æ ‡å¿—ï¼Œæ‰§è¡Œæ—¶é—´å¾ˆçŸ­ï¼Œä¸ä¼šç ´å DHT11 æ—¶åºï¼‰ã€‚
- *   - æœ¬æ–‡ä»¶åªè´Ÿè´£æ—¶åºä¸æ•°æ®è¯»å–ï¼Œä¸ä¾èµ– FreeRTOS APIï¼Œå¯åœ¨ä»»åŠ¡ä¸­è°ƒç”¨ã€‚
+ * ËµÃ÷£º
+ *   - TIM4 ¹ÒÔÚ APB1 ÉÏ£¬APB1 ¶¨Ê±Æ÷Ê±ÖÓ = 72MHz£¨APB1 Ô¤·ÖÆµ 2£¬¶¨Ê±Æ÷±¶Æµ x2£©£¬
+ *     Ô¤·ÖÆµ 72-1 µÃµ½ 1MHz ¼ÆÊıÆµÂÊ£¬¼´ 1 ¸ö¼ÆÊı = 1us¡£
+ *   - PE6 ÅäÖÃÎª¿ªÂ©Êä³ö£¨Out_OD£©£¬Êä³ö 1 Ê±ÓÉ°åÔØ 4.7k µç×èÉÏÀ­µ½¸ßµçÆ½£¬
+ *     Êä³ö 0 Ê±ÓÉ MCU À­µÍ£»¶ÁÈ¡ IDR ¿ÉµÃµ½×ÜÏßÊµ¼ÊµçÆ½¡£
  */
 
 #include "bsp_dht11.h"
 #include "stm32f10x_tim.h"
 
 /*====================================================================
- * DHT11 å¼•è„šï¼šPE6
- * å¼€æ¼è¾“å‡º(OD)ï¼šè¾“å‡º 1 æ—¶å¼•è„šé«˜é˜»ï¼Œç”±æ¿è½½ 4.7k ä¸Šæ‹‰åˆ°é«˜ç”µå¹³ï¼›
- * è¾“å‡º 0 æ—¶ç”± MCU æ‹‰ä½ã€‚è¯» IDR å¾—åˆ°æ€»çº¿å®é™…ç”µå¹³ã€‚
+ * Òı½ÅÓë²ÎÊı¶¨Òå
  *====================================================================*/
 #define DHT11_GPIO_PORT        GPIOE
 #define DHT11_GPIO_PIN         GPIO_Pin_6
 #define DHT11_GPIO_CLK         RCC_APB2Periph_GPIOE
 
-#define DHT11_WAIT_TIMEOUT_US  200U    /* å•æ¬¡ç­‰å¾…è¶…æ—¶(us) */
-#define DHT11_BIT_THRESHOLD_US 50U     /* é«˜ç”µå¹³ >50us åˆ¤ä¸º 1ï¼Œå¦åˆ™ä¸º 0 */
+#define DHT11_TIMx             TIM4
+#define DHT11_TIM_CLK          RCC_APB1Periph_TIM4
+
+#define DHT11_WAIT_TIMEOUT_US  200U    /* µ¥´ÎµÈ´ı³¬Ê±(us) */
+#define DHT11_BIT_THRESHOLD_US 50U     /* ¸ßµçÆ½ >50us ÅĞÎª 1£¬·ñÔòÎª 0 */
+
+/*====================================================================
+ * ÄÚ²¿º¯Êı
+ *====================================================================*/
 
 /**
- * @brief  TIM2 æ—¶åŸºåˆå§‹åŒ–ï¼š72MHz / (71+1) = 1MHzï¼Œ1 ä¸ªè®¡æ•° = 1us
+ * @brief  TIM4 Ê±»ù³õÊ¼»¯£º72MHz / (71+1) = 1MHz£¬1 ¸ö¼ÆÊı = 1us
  */
 static void DHT11_Tick_Init(void)
 {
     TIM_TimeBaseInitTypeDef TIM_TimeBaseStructure;
 
-    RCC_APB1PeriphClockCmd(RCC_APB1Periph_TIM2, ENABLE);
+    RCC_APB1PeriphClockCmd(DHT11_TIM_CLK, ENABLE);
 
     TIM_TimeBaseStructInit(&TIM_TimeBaseStructure);
     TIM_TimeBaseStructure.TIM_Prescaler     = 72U - 1U;
     TIM_TimeBaseStructure.TIM_Period        = 0xFFFFU;
     TIM_TimeBaseStructure.TIM_CounterMode   = TIM_CounterMode_Up;
-    TIM_TimeBaseInit(TIM2, &TIM_TimeBaseStructure);
+    TIM_TimeBaseInit(DHT11_TIMx, &TIM_TimeBaseStructure);
 
-    TIM_SetCounter(TIM2, 0U);
-    TIM_Cmd(TIM2, ENABLE);
+    TIM_SetCounter(DHT11_TIMx, 0U);
+    TIM_Cmd(DHT11_TIMx, ENABLE);
 }
 
 /**
- * @brief  è®¡ç®—ä» start æ—¶åˆ»åˆ°ç°åœ¨çš„å¾®ç§’æ•°ï¼ˆ16 ä½å›ç»•ç”¨å¼ºåˆ¶ç±»å‹è½¬æ¢å¤„ç†ï¼‰
+ * @brief  ¼ÆËã´Ó start Ê±¿Ìµ½ÏÖÔÚµÄÎ¢ÃëÊı£¨16 Î»¼ÆÊıÆ÷»ØÈÆ×Ô¶¯´¦Àí£©
  */
 static uint16_t DHT11_Elapsed_us(uint16_t start)
 {
-    return (uint16_t)(TIM2->CNT - start);
+    return (uint16_t)(DHT11_TIMx->CNT - start);
 }
 
 /**
- * @brief  åŸºäº TIM2 çš„å¾®ç§’å»¶æ—¶
+ * @brief  »ùÓÚ TIM4 µÄÎ¢ÃëÑÓÊ±
  */
 static void DHT11_Delay_us(uint16_t us)
 {
-    uint16_t start = (uint16_t)TIM2->CNT;
+    uint16_t start = (uint16_t)DHT11_TIMx->CNT;
+
     while (DHT11_Elapsed_us(start) < us)
     {
-        /* ç©ºè½¬ç­‰å¾… */
+        /* ¿Õ×ªµÈ´ı */
     }
 }
 
 /**
- * @brief  åŸºäº TIM2 çš„æ¯«ç§’å»¶æ—¶ï¼ˆæ‹†æˆå¤šä¸ª 1msï¼Œé¿å…è¶…è¿‡ TIM2 è®¡æ•°å‘¨æœŸï¼‰
- */
-static void DHT11_Delay_ms(uint32_t ms)
-{
-    while (ms--)
-    {
-        DHT11_Delay_us(1000U);
-    }
-}
-
-/**
- * @brief  åˆå§‹åŒ– PE6 ä¸ºå¼€æ¼è¾“å‡ºå¹¶é‡Šæ”¾æ€»çº¿ï¼ˆè¾“å‡ºé«˜ï¼‰
+ * @brief  ³õÊ¼»¯ PE6 Îª¿ªÂ©Êä³ö²¢ÊÍ·Å×ÜÏß£¨Êä³ö¸ß£©
  */
 static void DHT11_GPIO_Config(void)
 {
@@ -83,15 +79,19 @@ static void DHT11_GPIO_Config(void)
     RCC_APB2PeriphClockCmd(DHT11_GPIO_CLK, ENABLE);
 
     GPIO_InitStructure.GPIO_Pin   = DHT11_GPIO_PIN;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_OD;   /* å¼€æ¼ï¼Œé…åˆå¤–éƒ¨ 4.7k ä¸Šæ‹‰ */
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_OD;   /* ¿ªÂ©£¬ÅäºÏÍâ²¿ 4.7k ÉÏÀ­ */
     GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
     GPIO_Init(DHT11_GPIO_PORT, &GPIO_InitStructure);
 
-    GPIO_SetBits(DHT11_GPIO_PORT, DHT11_GPIO_PIN);      /* é‡Šæ”¾æ€»çº¿ */
+    GPIO_SetBits(DHT11_GPIO_PORT, DHT11_GPIO_PIN);      /* ÊÍ·Å×ÜÏß */
 }
 
+/*====================================================================
+ * ¶ÔÍâ½Ó¿Ú
+ *====================================================================*/
+
 /**
- * @brief  åˆå§‹åŒ– DHT11ï¼šæ—¶åŸº + GPIO
+ * @brief  ³õÊ¼»¯ DHT11£ºÊ±»ù + GPIO
  */
 void DHT11_Init(void)
 {
@@ -100,7 +100,7 @@ void DHT11_Init(void)
 }
 
 /**
- * @brief  èµ·å§‹ä¿¡å·ç¬¬ä¸€æ­¥ï¼šä¸»æœºæ‹‰ä½æ€»çº¿
+ * @brief  ÆğÊ¼ĞÅºÅµÚÒ»²½£ºÖ÷»úÀ­µÍ×ÜÏß
  */
 void DHT11_StartSignal(void)
 {
@@ -108,9 +108,9 @@ void DHT11_StartSignal(void)
 }
 
 /**
- * @brief  è¯»å– DHT11 ä¸€æ¬¡ï¼ˆ40bitï¼‰ï¼Œå¸¦æ ¡éªŒ
- * @param  data 5 å­—èŠ‚ç¼“å†²åŒº
- * @retval  0 æˆåŠŸï¼›-1 è¶…æ—¶æ— å“åº”ï¼›-2 æ ¡éªŒå’Œé”™è¯¯æˆ–æ•°å€¼è¶…å‡ºé‡ç¨‹
+ * @brief  ¶ÁÈ¡ DHT11 Ò»´Î£¨40bit£©£¬´øĞ£Ñé
+ * @param  data 5 ×Ö½Ú»º³åÇø
+ * @retval  0 ³É¹¦£»-1 ³¬Ê±ÎŞÏìÓ¦£»-2 Ğ£ÑéºÍ´íÎó»òÊıÖµ³¬³öÁ¿³Ì
  */
 int DHT11_ReadAfterStart(uint8_t *data)
 {
@@ -120,80 +120,85 @@ int DHT11_ReadAfterStart(uint8_t *data)
 
     data[0] = data[1] = data[2] = data[3] = data[4] = 0U;
 
-    /* â‘  ä¸»æœºé‡Šæ”¾æ€»çº¿ï¼ˆèµ·å§‹ä½ç”µå¹³å·²ç”± DHT11_StartSignal å®Œæˆï¼‰ï¼Œç­‰å¾… 30us */
+    /* ¢Ù Ö÷»úÊÍ·Å×ÜÏß£¨ÆğÊ¼µÍµçÆ½ÒÑÓÉ DHT11_StartSignal Íê³É£©£¬µÈ´ı 30us */
     GPIO_SetBits(DHT11_GPIO_PORT, DHT11_GPIO_PIN);
     DHT11_Delay_us(30U);
 
-    /* â‘¡ ç­‰å¾… DHT11 åº”ç­”ä½ç”µå¹³ */
-    start = (uint16_t)TIM2->CNT;
+    /* ¢Ú µÈ´ı DHT11 Ó¦´ğµÍµçÆ½ */
+    start = (uint16_t)DHT11_TIMx->CNT;
     while (GPIO_ReadInputDataBit(DHT11_GPIO_PORT, DHT11_GPIO_PIN) != 0U)
     {
-        if (DHT11_Elapsed_us(start) >= DHT11_WAIT_TIMEOUT_US) return -1;
+        if (DHT11_Elapsed_us(start) >= DHT11_WAIT_TIMEOUT_US)
+        {
+            return -1;
+        }
     }
 
-    /* â‘¢ ç­‰å¾…åº”ç­”ä½ç”µå¹³ç»“æŸ */
-    start = (uint16_t)TIM2->CNT;
+    /* ¢Û µÈ´ıÓ¦´ğµÍµçÆ½½áÊø */
+    start = (uint16_t)DHT11_TIMx->CNT;
     while (GPIO_ReadInputDataBit(DHT11_GPIO_PORT, DHT11_GPIO_PIN) == 0U)
     {
-        if (DHT11_Elapsed_us(start) >= DHT11_WAIT_TIMEOUT_US) return -1;
+        if (DHT11_Elapsed_us(start) >= DHT11_WAIT_TIMEOUT_US)
+        {
+            return -1;
+        }
     }
 
-    /* â‘£ ç­‰å¾…åº”ç­”é«˜ç”µå¹³ç»“æŸï¼ˆæ¼æ‰è¿™ä¸€æ­¥ä¼šæŠŠåº”ç­”é«˜ç”µå¹³å½“æˆç¬¬ 1 ä½ï¼‰ */
-    start = (uint16_t)TIM2->CNT;
+    /* ¢Ü µÈ´ıÓ¦´ğ¸ßµçÆ½½áÊø£¨Â©µôÕâÒ»²½»á°ÑÓ¦´ğ¸ßµçÆ½µ±³ÉµÚ 1 Î»£© */
+    start = (uint16_t)DHT11_TIMx->CNT;
     while (GPIO_ReadInputDataBit(DHT11_GPIO_PORT, DHT11_GPIO_PIN) != 0U)
     {
-        if (DHT11_Elapsed_us(start) >= DHT11_WAIT_TIMEOUT_US) return -1;
+        if (DHT11_Elapsed_us(start) >= DHT11_WAIT_TIMEOUT_US)
+        {
+            return -1;
+        }
     }
 
-    /* â‘¤ é€ä½è¯»å– 40bitï¼šæ¯ä½ = çº¦ 54us ä½ç”µå¹³ + 24us(0)/71us(1) é«˜ç”µå¹³ */
+    /* ¢İ ÖğÎ»¶ÁÈ¡ 40bit£ºÃ¿Î» = Ô¼ 54us µÍµçÆ½ + 24us(0)/71us(1) ¸ßµçÆ½ */
     for (i = 0U; i < 40U; i++)
     {
-        start = (uint16_t)TIM2->CNT;
+        start = (uint16_t)DHT11_TIMx->CNT;
         while (GPIO_ReadInputDataBit(DHT11_GPIO_PORT, DHT11_GPIO_PIN) == 0U)
         {
-            if (DHT11_Elapsed_us(start) >= DHT11_WAIT_TIMEOUT_US) return -1;
+            if (DHT11_Elapsed_us(start) >= DHT11_WAIT_TIMEOUT_US)
+            {
+                return -1;
+            }
         }
 
-        start = (uint16_t)TIM2->CNT;
+        start = (uint16_t)DHT11_TIMx->CNT;
         while (GPIO_ReadInputDataBit(DHT11_GPIO_PORT, DHT11_GPIO_PIN) != 0U)
         {
-            if (DHT11_Elapsed_us(start) >= DHT11_WAIT_TIMEOUT_US) return -1;
+            if (DHT11_Elapsed_us(start) >= DHT11_WAIT_TIMEOUT_US)
+            {
+                return -1;
+            }
         }
         high_us = DHT11_Elapsed_us(start);
 
         if (high_us >= DHT11_BIT_THRESHOLD_US)
         {
-            data[i >> 3] |= (uint8_t)(1U << (7U - (i & 7U)));  /* é«˜ä½å…ˆä¼  */
+            data[i >> 3] |= (uint8_t)(1U << (7U - (i & 7U)));  /* ¸ßÎ»ÏÈ´« */
         }
     }
 
-    /* â‘¥ æ ¡éªŒï¼šæ ¡éªŒå­—èŠ‚ = æ¹¿åº¦é«˜+æ¹¿åº¦ä½+æ¸©åº¦é«˜+æ¸©åº¦ä½ */
+    /* ¢Ş Ğ£Ñé£ºĞ£Ñé×Ö½Ú = Êª¶ÈÕûÊı + Êª¶ÈĞ¡Êı + ÎÂ¶ÈÕûÊı + ÎÂ¶ÈĞ¡Êı */
     if ((uint8_t)(data[0] + data[1] + data[2] + data[3]) != data[4])
     {
         return -2;
     }
 
-    /* ä¸¢å¼ƒå…¨ 0 å¸§ï¼ˆæ€»çº¿å¼‚å¸¸/ä¼ æ„Ÿå™¨æœªå°±ç»ªæ—¶å¯èƒ½æ°å¥½æ ¡éªŒé€šè¿‡ï¼‰ */
+    /* ¶ªÆúÈ« 0 Ö¡£¨×ÜÏßÒì³£/´«¸ĞÆ÷Î´¾ÍĞ÷Ê±¿ÉÄÜÇ¡ºÃĞ£ÑéÍ¨¹ı£© */
     if ((data[0] == 0U) && (data[1] == 0U) && (data[2] == 0U) && (data[3] == 0U))
     {
         return -2;
     }
 
-    /* æ•°å€¼åˆç†æ€§æ£€æŸ¥ï¼šæ¹¿åº¦ 0~95%RHï¼Œæ¸©åº¦ 0~60â„ƒï¼Œå°æ•°å­—èŠ‚ 0~9 */
+    /* ÊıÖµºÏÀíĞÔ¼ì²é£ºÊª¶È 0~95%RH£¬ÎÂ¶È 0~60¡æ£¬Ğ¡Êı×Ö½Ú 0~9 */
     if ((data[0] > 95U) || (data[2] > 60U) || (data[1] > 9U) || (data[3] > 9U))
     {
         return -2;
     }
 
     return 0;
-}
-
-/**
- * @brief  é˜»å¡å¼è¯»å– DHT11 ä¸€æ¬¡ï¼šæ‹‰ä½ 20ms + è¯»å–
- */
-int DHT11_Read(uint8_t *data)
-{
-    DHT11_StartSignal();
-    DHT11_Delay_ms(20U);    /* èµ·å§‹ä½ç”µå¹³ 20msï¼ˆè§„æ ¼ 18~30msï¼‰ */
-    return DHT11_ReadAfterStart(data);
 }
